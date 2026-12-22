@@ -115,7 +115,8 @@ export default function Fantasy() {
     return (
         <SectionList
             style={ui.screen}
-            sections={[{ data: rows }]}
+            // An empty section still has header/footer items, so ListEmptyComponent would never show.
+            sections={rows.length ? [{ data: rows }] : []}
             keyExtractor={(r) => String(r.id)}
             stickySectionHeadersEnabled
             ListHeaderComponent={
@@ -160,17 +161,15 @@ export default function Fantasy() {
                     </View>
                 </ScreenHeader>
             }
-            renderSectionHeader={() =>
-                rows.length ? (
-                    <View style={styles.head}>
-                        <TableHead
-                            cells={HEAD}
-                            sort={sort}
-                            onSort={(col) => setSort(nextSort(sort, col))}
-                        />
-                    </View>
-                ) : null
-            }
+            renderSectionHeader={() => (
+                <View style={styles.head}>
+                    <TableHead
+                        cells={HEAD}
+                        sort={sort}
+                        onSort={(col) => setSort(nextSort(sort, col))}
+                    />
+                </View>
+            )}
             renderItem={({ item }) => (
                 <View style={styles.body}>
                     <TableRow

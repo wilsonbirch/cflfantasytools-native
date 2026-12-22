@@ -100,3 +100,41 @@ it('clears the previous season players when switching to a season without gamewe
     expect(screen.queryByText('J. Hardy · WR OTT')).toBeNull()
     expect(screen.queryByLabelText('Sort by Val')).toBeNull()
 })
+
+// One section with no rows still counts as list items (the section header and
+// footer), so SectionList would never render ListEmptyComponent.
+const playersMock = (result: object) => ({
+    request: {
+        query: FantasyPlayersDocument,
+        variables: { gameweekId: 2, teamSlug: null, position: null },
+    },
+    ...result,
+})
+
+it('shows loading, then the empty state', async () => {
+    await render(
+        <MockedProvider
+            mocks={[
+                ...mocks.slice(0, 4),
+                playersMock({ result: { data: { fantasyPlayers: [] } } }),
+            ]}
+        >
+            <Fantasy />
+        </MockedProvider>,
+    )
+    expect(screen.getByLabelText('Loading')).toBeTruthy()
+    expect(await screen.findByText('No players for this gameweek.')).toBeTruthy()
+})
+
+it('shows the error state and retries', async () => {
+    await render(
+        <MockedProvider
+            mocks={[...mocks.slice(0, 4), playersMock({ error: new Error('boom') }), mocks[4]]}
+        >
+            <Fantasy />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load players.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('J. Hardy · WR OTT')).toBeTruthy()
+})
