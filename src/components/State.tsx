@@ -23,14 +23,19 @@ export function ErrorState({
     fill = false,
 }: {
     message: string
-    onRetry?: () => void
+    onRetry?: () => unknown
     fill?: boolean
 }) {
     return (
         <View style={fill ? ui.center : ui.content} accessibilityRole="alert">
             <Text style={ui.error}>{message}</Text>
             {onRetry ? (
-                <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel="Retry">
+                <Pressable
+                    // A failed refetch rejects; the query's own error state already shows it.
+                    onPress={() => void Promise.resolve(onRetry()).catch(() => {})}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry"
+                >
                     <Text style={ui.link}>Retry</Text>
                 </Pressable>
             ) : null}

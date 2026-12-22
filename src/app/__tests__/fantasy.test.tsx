@@ -138,3 +138,27 @@ it('shows the error state and retries', async () => {
     await act(() => fireEvent.press(screen.getByLabelText('Retry')))
     expect(await screen.findByText('J. Hardy · WR OTT')).toBeTruthy()
 })
+
+it('shows a seasons error and retries the seasons', async () => {
+    const bad = { request: { query: SeasonsDocument }, error: new Error('boom') }
+    await render(
+        <MockedProvider mocks={[mocks[0], bad, ...mocks.slice(1)]}>
+            <Fantasy />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load players.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('J. Hardy · WR OTT')).toBeTruthy()
+})
+
+it('shows a gameweeks error and retries the gameweeks', async () => {
+    const bad = { request: mocks[2].request, error: new Error('boom') }
+    await render(
+        <MockedProvider mocks={[mocks[0], mocks[1], bad, ...mocks.slice(2)]}>
+            <Fantasy />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load players.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('J. Hardy · WR OTT')).toBeTruthy()
+})

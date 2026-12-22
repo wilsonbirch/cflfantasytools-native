@@ -84,7 +84,7 @@ export const CATEGORIES = {
 type Category = keyof typeof CATEGORIES
 
 export default function Stats() {
-    const seasons = useSeasons()
+    const { seasons, error: seasonsError, refetch: refetchSeasons } = useSeasons()
     const [picked, setYear] = useState<number>()
     const year = picked ?? seasons[0]
     const [teamSlug, setTeamSlug] = useState<string | null>(null)
@@ -162,7 +162,9 @@ export default function Stats() {
                 </View>
             )}
             ListEmptyComponent={
-                loading || year === undefined ? (
+                seasonsError ? (
+                    <ErrorState message="Could not load stats." onRetry={() => refetchSeasons()} />
+                ) : loading || year === undefined ? (
                     <Loading />
                 ) : error ? (
                     <ErrorState message="Could not load stats." onRetry={() => refetch()} />

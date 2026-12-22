@@ -15,3 +15,10 @@ it('renders loading, empty and error with retry', async () => {
     await act(() => fireEvent.press(screen.getByLabelText('Retry')))
     expect(onRetry).toHaveBeenCalled()
 })
+
+it('swallows a failed retry', async () => {
+    const onRetry = jest.fn(() => Promise.reject(new Error('boom')))
+    await render(<ErrorState message="Broke." onRetry={onRetry} />)
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(onRetry).toHaveBeenCalled()
+})

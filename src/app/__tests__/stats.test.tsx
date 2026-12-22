@@ -125,3 +125,15 @@ it('shows the error state and retries', async () => {
     await act(() => fireEvent.press(screen.getByLabelText('Retry')))
     expect(await screen.findByText('#81 J.Hardy (OTT)')).toBeTruthy()
 })
+
+it('shows a seasons error and retries the seasons', async () => {
+    const bad = { request: { query: SeasonsDocument }, error: new Error('boom') }
+    await render(
+        <MockedProvider mocks={[mocks[0], bad, ...mocks.slice(1)]}>
+            <Stats />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load stats.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('#81 J.Hardy (OTT)')).toBeTruthy()
+})

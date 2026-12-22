@@ -11,9 +11,10 @@ const SEASONS = graphql(`
 `)
 
 // Seasons the api has data for, newest first. Screens default to the first.
-export function useSeasons(): number[] {
-    const { data } = useQuery(SEASONS)
-    return data?.seasons ?? []
+// Screens show `error` with a Retry (`refetch`); otherwise they wait on a season forever.
+export function useSeasons() {
+    const { data, error, refetch } = useQuery(SEASONS)
+    return { seasons: data?.seasons ?? [], error, refetch }
 }
 
 // Season stepper over the api's seasons plus a club filter.
