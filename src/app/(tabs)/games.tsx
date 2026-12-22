@@ -30,7 +30,7 @@ const GAMES = graphql(`
 `)
 
 export default function Games() {
-    const seasons = useSeasons()
+    const { seasons, error: seasonsError, refetch: refetchSeasons } = useSeasons()
     const [picked, setYear] = useState<number>()
     const year = picked ?? seasons[0]
     const [teamSlug, setTeamSlug] = useState<string | null>(null)
@@ -61,7 +61,9 @@ export default function Games() {
                 </ScreenHeader>
             }
             ListEmptyComponent={
-                loading || year === undefined ? (
+                seasonsError ? (
+                    <ErrorState message="Could not load games." onRetry={() => refetchSeasons()} />
+                ) : loading || year === undefined ? (
                     <Loading />
                 ) : error ? (
                     <ErrorState message="Could not load games." onRetry={() => refetch()} />

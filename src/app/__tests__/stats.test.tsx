@@ -90,3 +90,50 @@ it('drops the previous season leaders when the season becomes unknown', async ()
     expect(await screen.findByText('— season · Receiving leaders')).toBeTruthy()
     expect(screen.queryByText('#81 J.Hardy (OTT)')).toBeNull()
 })
+
+// One section with no rows still counts as list items (the section header and
+// footer), so SectionList would never render ListEmptyComponent.
+const statsMock = (result: object) => ({
+    request: { query: PlayerSeasonStatsDocument, variables: { year: 2026, teamSlug: null } },
+    ...result,
+})
+
+it('shows loading, then the empty state', async () => {
+    await render(
+        <MockedProvider
+            mocks={[
+                ...mocks.slice(0, 2),
+                statsMock({ result: { data: { playerSeasonStats: [] } } }),
+            ]}
+        >
+            <Stats />
+        </MockedProvider>,
+    )
+    expect(screen.getByLabelText('Loading')).toBeTruthy()
+    expect(await screen.findByText('No parsed games this season.')).toBeTruthy()
+})
+
+it('shows the error state and retries', async () => {
+    await render(
+        <MockedProvider
+            mocks={[...mocks.slice(0, 2), statsMock({ error: new Error('boom') }), mocks[2]]}
+        >
+            <Stats />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load stats.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('#81 J.Hardy (OTT)')).toBeTruthy()
+})
+
+it('shows a seasons error and retries the seasons', async () => {
+    const bad = { request: { query: SeasonsDocument }, error: new Error('boom') }
+    await render(
+        <MockedProvider mocks={[mocks[0], bad, ...mocks.slice(1)]}>
+            <Stats />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load stats.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByText('#81 J.Hardy (OTT)')).toBeTruthy()
+})

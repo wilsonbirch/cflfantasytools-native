@@ -104,8 +104,7 @@ it('lists archived copies per chart and flags a replaced PDF', async () => {
             <TeamScreen />
         </MockedProvider>,
     )
-    // Two queries in sequence (team, then charts); CI runners need more than the 1s default.
-    expect(await screen.findByLabelText('Open Week 3 vs TOR', {}, { timeout: 5000 })).toBeTruthy()
+    expect(await screen.findByLabelText('Open Week 3 vs TOR')).toBeTruthy()
     expect(screen.getByText(/replaced at same URL/)).toBeTruthy()
     expect(screen.getByLabelText('Open archived copy from Jul 2, 2026')).toBeTruthy()
     expect(screen.getByText('1 KB')).toBeTruthy()
@@ -117,7 +116,7 @@ it('lists the season coaching staff HC first', async () => {
             <TeamScreen />
         </MockedProvider>,
     )
-    const list = await screen.findByLabelText('Coaching staff', {}, { timeout: 5000 })
+    const list = await screen.findByLabelText('Coaching staff')
     const names = within(list).getAllByText(/^(HC|OC|DC) /)
     expect(names.map((n) => n.props.children.join(''))).toEqual([
         'HC B. Dickenson',
@@ -136,11 +135,11 @@ it("does not show the previous team's charts after a slug change", async () => {
         </MockedProvider>
     )
     await render(ui())
-    expect(await screen.findByLabelText('Open Week 3 vs TOR', {}, { timeout: 5000 })).toBeTruthy()
+    expect(await screen.findByLabelText('Open Week 3 vs TOR')).toBeTruthy()
 
     mockSlug = 'tor'
     await screen.rerender(ui())
-    expect(await screen.findByText('No charts yet.', {}, { timeout: 5000 })).toBeTruthy()
+    expect(await screen.findByText('No charts yet.')).toBeTruthy()
     expect(screen.queryByLabelText('Open Week 3 vs TOR')).toBeNull()
     expect(screen.queryByLabelText('Coaching staff')).toBeNull()
 })

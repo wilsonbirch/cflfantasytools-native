@@ -1,6 +1,6 @@
 import { InMemoryCache } from '@apollo/client'
 import { MockedProvider } from '@apollo/client/testing/react'
-import { act, render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import Games from '../(tabs)/games'
 import { GamesDocument, SeasonsDocument, TeamsDocument } from '~/generated/graphql'
 
@@ -61,4 +61,16 @@ it('drops the previous season games when the season becomes unknown', async () =
     await act(() => cache.writeQuery({ query: SeasonsDocument, data: { seasons: [] } }))
     expect(await screen.findByText('— season · 0 parsed')).toBeTruthy()
     expect(screen.queryByLabelText('TOR at OTT, 17 to 24')).toBeNull()
+})
+
+it('shows a seasons error and retries the seasons', async () => {
+    const bad = { request: { query: SeasonsDocument }, error: new Error('boom') }
+    await render(
+        <MockedProvider mocks={[mocks[0], bad, ...mocks.slice(1)]}>
+            <Games />
+        </MockedProvider>,
+    )
+    expect(await screen.findByText('Could not load games.')).toBeTruthy()
+    await act(() => fireEvent.press(screen.getByLabelText('Retry')))
+    expect(await screen.findByLabelText('TOR at OTT, 17 to 24')).toBeTruthy()
 })

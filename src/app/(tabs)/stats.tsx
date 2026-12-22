@@ -84,7 +84,7 @@ export const CATEGORIES = {
 type Category = keyof typeof CATEGORIES
 
 export default function Stats() {
-    const seasons = useSeasons()
+    const { seasons, error: seasonsError, refetch: refetchSeasons } = useSeasons()
     const [picked, setYear] = useState<number>()
     const year = picked ?? seasons[0]
     const [teamSlug, setTeamSlug] = useState<string | null>(null)
@@ -116,7 +116,8 @@ export default function Stats() {
     return (
         <SectionList
             style={ui.screen}
-            sections={[{ data: rows }]}
+            // An empty section still has header/footer items, so ListEmptyComponent would never show.
+            sections={rows.length ? [{ data: rows }] : []}
             keyExtractor={(r, i) => `${r.cells[0]}-${i}`}
             stickySectionHeadersEnabled
             ListHeaderComponent={
@@ -146,24 +147,24 @@ export default function Stats() {
                     </View>
                 </ScreenHeader>
             }
-            renderSectionHeader={() =>
-                rows.length ? (
-                    <View style={styles.head}>
-                        <TableHead
-                            cells={cat.head}
-                            sort={sort}
-                            onSort={(col) => setSort(nextSort(sort, col))}
-                        />
-                    </View>
-                ) : null
-            }
+            renderSectionHeader={() => (
+                <View style={styles.head}>
+                    <TableHead
+                        cells={cat.head}
+                        sort={sort}
+                        onSort={(col) => setSort(nextSort(sort, col))}
+                    />
+                </View>
+            )}
             renderItem={({ item }) => (
                 <View style={styles.body}>
                     <TableRow cells={item.cells} accent={teamColour(item.slug)} />
                 </View>
             )}
             ListEmptyComponent={
-                loading || year === undefined ? (
+                seasonsError ? (
+                    <ErrorState message="Could not load stats." onRetry={() => refetchSeasons()} />
+                ) : loading || year === undefined ? (
                     <Loading />
                 ) : error ? (
                     <ErrorState message="Could not load stats." onRetry={() => refetch()} />

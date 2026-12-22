@@ -69,7 +69,7 @@ const HEAD = ['Player', '$k', 'GZ', 'Proj', 'Val', 'Last', 'Szn']
 // official site; this tells you what to set.
 export default function Fantasy() {
     const router = useRouter()
-    const seasons = useSeasons()
+    const { seasons, error: seasonsError, refetch: refetchSeasons } = useSeasons()
     const [picked, setYear] = useState<number>()
     const year = picked ?? seasons[0]
     const [teamSlug, setTeamSlug] = useState<string | null>(null)
@@ -115,7 +115,8 @@ export default function Fantasy() {
     return (
         <SectionList
             style={ui.screen}
-            sections={[{ data: rows }]}
+            // An empty section still has header/footer items, so ListEmptyComponent would never show.
+            sections={rows.length ? [{ data: rows }] : []}
             keyExtractor={(r) => String(r.id)}
             stickySectionHeadersEnabled
             ListHeaderComponent={
@@ -160,17 +161,15 @@ export default function Fantasy() {
                     </View>
                 </ScreenHeader>
             }
-            renderSectionHeader={() =>
-                rows.length ? (
-                    <View style={styles.head}>
-                        <TableHead
-                            cells={HEAD}
-                            sort={sort}
-                            onSort={(col) => setSort(nextSort(sort, col))}
-                        />
-                    </View>
-                ) : null
-            }
+            renderSectionHeader={() => (
+                <View style={styles.head}>
+                    <TableHead
+                        cells={HEAD}
+                        sort={sort}
+                        onSort={(col) => setSort(nextSort(sort, col))}
+                    />
+                </View>
+            )}
             renderItem={({ item }) => (
                 <View style={styles.body}>
                     <TableRow
@@ -194,10 +193,18 @@ export default function Fantasy() {
                 ) : null
             }
             ListEmptyComponent={
-                loading || gws.loading || year === undefined ? (
+                seasonsError ? (
+                    <ErrorState
+                        message="Could not load players."
+                        onRetry={() => refetchSeasons()}
+                    />
+                ) : loading || gws.loading || year === undefined ? (
                     <Loading />
                 ) : (gw !== undefined && error) || gws.error ? (
-                    <ErrorState message="Could not load players." onRetry={() => refetch()} />
+                    <ErrorState
+                        message="Could not load players."
+                        onRetry={() => (gws.error ? gws.refetch() : refetch())}
+                    />
                 ) : (
                     <Empty message="No players for this gameweek." />
                 )

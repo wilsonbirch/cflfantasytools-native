@@ -1,3 +1,5 @@
+import { configure } from '@testing-library/react-native'
+
 // Global test setup.
 // Screen tests mock Apollo at the boundary with MockedProvider.
 // Tabs hide the native header, so ScreenHeader reads the safe-area inset; the
@@ -8,4 +10,5 @@ jest.mock(
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         require('react-native-safe-area-context/jest/mock').default,
 )
-export {}
+// Screen tests wait on several mocked requests; the 1 s default flakes under load.
+configure({ asyncUtilTimeout: 5000 })
