@@ -17,8 +17,8 @@
         "schema:pull": "node scripts/pull-schema.mjs"
     },
     "dependencies": {
-        "@apollo/client": "^4.3.11",
-        "@babel/runtime": "^7.29.19",
+        "@apollo/client": "^4.3.12",
+        "@babel/runtime": "^7.29.20",
         "expo": "~57.0.11",
         "expo-asset": "~57.0.9",
         "expo-constants": "~57.0.9",
@@ -54,7 +54,7 @@
         "eslint-config-expo": "^57.0.1",
         "jest": "^29.7.0",
         "jest-expo": "~57.0.3",
-        "prettier": "^3.10.2",
+        "prettier": "^3.10.3",
         "react-test-renderer": "19.2.3",
         "typescript": "~6.0.3"
     }
