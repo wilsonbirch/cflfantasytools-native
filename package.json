@@ -59,6 +59,15 @@
         "react-test-renderer": "19.2.3",
         "typescript": "npm:@typescript/typescript6@^6.0.2"
     },
+    "overrides": {
+        "glob@>=9": "^14.0.6",
+        "@expo/fingerprint": {
+            "minimatch": "^11.0.8"
+        },
+        "graphql-config": {
+            "minimatch": "^11.0.8"
+        }
+    },
     "expo": {
         "install": {
             "exclude": [
